@@ -5,10 +5,11 @@ import { Navigate } from "react-router-dom";
 function Continue() {
   const { user } = useUser();
 
-  const home = homeByRole[user?.publicMetadata?.role];
+  const role = user?.publicMetadata?.role;
 
-  return <Navigate to={home} replace />;
-  //   return <Navigate to={home || "/access-pending"} replace />;
+  if (!role) return <Navigate to="/missing-role" replace />;
+
+  return <Navigate to={homeByRole[role] || "/access-pending"} replace />;
 }
 
 export default Continue;

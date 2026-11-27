@@ -37,6 +37,10 @@ function RouteGate({ access, allowedRole, children }) {
     return <Navigate to="/access-pending" replace />;
   }
 
+  if (decision === "missing-role") {
+    return <Navigate to="/missing-role" replace />;
+  }
+
   if (decision === "denied") {
     return <Navigate to="/access-denied" replace />;
   }

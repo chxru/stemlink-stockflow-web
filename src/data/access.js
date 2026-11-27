@@ -17,6 +17,7 @@ export function getRouteDecision({ access, allowedRole, isSignedIn, role }) {
   if (access === RouteAccess.PUBLIC) return "allow";
   if (!isSignedIn) return "sign-in";
   if (!allowedRole) return "allow";
+  if (!role) return "missing-role";
   if (!homeByRole[role]) return "pending";
   return role === allowedRole ? "allow" : "denied";
 }

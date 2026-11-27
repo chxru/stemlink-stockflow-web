@@ -22,6 +22,12 @@ export const routes = [
     access: RouteAccess.PROTECTED,
   },
   {
+    title: "Missing role",
+    route: "/missing-role",
+    page: <Pages.MissingRole />,
+    access: RouteAccess.PROTECTED,
+  },
+  {
     title: "Access pending",
     route: "/access-pending",
     page: <Pages.AccessPending />,
