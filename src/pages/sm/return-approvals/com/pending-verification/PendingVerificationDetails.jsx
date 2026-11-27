@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import ReturnDetailField from "../shared/ReturnDetailField";
 import RevisionRequestForm from "./RevisionRequestForm";
 
-function PendingVerificationDetails({ approval }) {
+function PendingVerificationDetails({ approval, onAccept, onRequestRevision }) {
   const [verifiedReturns, setVerifiedReturns] = useState(() =>
     Object.fromEntries(
       approval.products.map((product) => [product.name, product.declaredReturn]),
@@ -168,7 +168,10 @@ function PendingVerificationDetails({ approval }) {
         <RevisionRequestForm
           approvalId={approval.id}
           onCancel={() => setIsRequestingRevision(false)}
-          onSubmit={() => setIsRequestingRevision(false)}
+          onSubmit={(feedback) => {
+            setIsRequestingRevision(false);
+            onRequestRevision(approval.id, feedback);
+          }}
         />
       ) : null}
 
@@ -195,6 +198,16 @@ function PendingVerificationDetails({ approval }) {
             type="button"
             size="sm"
             disabled={totals.variance > 0 && !verificationNote.trim()}
+            onClick={() =>
+              onAccept(
+                approval.id,
+                approval.products.map((product) => ({
+                  productId: product.productId,
+                  verifiedReturn: Number(verifiedReturns[product.name] ?? 0),
+                })),
+                verificationNote.trim(),
+              )
+            }
             className="bg-[#f25522] text-white hover:bg-[#dd4617]"
           >
             <CircleCheck />

@@ -24,6 +24,7 @@ const completedStageByStatus = {
   "awaiting-collection": 0,
   "stock-received": 1,
   "in-progress": 2,
+  "revision-requested": 2,
   "return-submitted": 3,
   closed: 4,
 };

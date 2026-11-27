@@ -22,13 +22,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  fdoRequestProducts,
-  fdoRequestWarehouseOptions,
-} from "@/data/mock/fdo-stock-requests";
+import { fetchWarehouses, fetchWarehouseStock } from "@/api/reference";
+import { useApi } from "@/hooks/useApi";
 
 const emptyRows = () => [{ id: 0, sku: "", quantity: "" }];
-const warehouses = fdoRequestWarehouseOptions.filter((option) => option.value !== "all");
 
 
 function RequestStockDialog({ onSubmitRequest }) {
@@ -44,6 +41,15 @@ function RequestStockDialog({ onSubmitRequest }) {
   const [rows, setRows] = useState(emptyRows);
   const [nextRowId, setNextRowId] = useState(1);
   const [note, setNote] = useState("");
+
+  const { data: warehouseList } = useApi(fetchWarehouses, [], []);
+  const warehouses = warehouseList.map((item) => ({ label: item.name, value: item.code }));
+  // products with available stock in the selected warehouse
+  const { data: fdoRequestProducts } = useApi(
+    () => (warehouse ? fetchWarehouseStock(warehouse) : Promise.resolve([])),
+    [warehouse],
+    [],
+  );
 
   const selectedSkus = new Set(rows.map((row) => row.sku).filter(Boolean));
   const selectedProducts = rows.flatMap((row) => {
@@ -86,7 +92,8 @@ function RequestStockDialog({ onSubmitRequest }) {
     if (!canSubmit) return;
 
     onSubmitRequest({
-      warehouse,
+      warehouseCode: warehouse,
+      warehouse: warehouses.find((option) => option.value === warehouse)?.label ?? warehouse,
       requestedAt: requestDate,
       note: note.trim(),
       products: selectedProducts,

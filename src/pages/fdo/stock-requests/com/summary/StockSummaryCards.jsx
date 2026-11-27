@@ -1,8 +1,19 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { fdoStockSummaryMetrics } from "@/data/mock/fdo-stock-requests";
+import { fetchFdoSummary } from "@/api/fdo";
+import { useApi } from "@/hooks/useApi";
 
 
 function StockSummaryCards() {
+  const { data: summary } = useApi(fetchFdoSummary);
+  if (!summary) return null;
+
+  const fdoStockSummaryMetrics = [
+    { label: "Active Products", value: summary.activeProducts, detail: "unique SKUs tracked" },
+    { label: "Remaining Stock", value: summary.remainingStock, detail: "units in warehouse" },
+    { label: "With FDOs", value: summary.withFdos, detail: "units in progress" },
+    { label: "Variance", value: summary.variance, detail: "units unaccounted" },
+  ].map((metric) => ({ ...metric, value: metric.value.toLocaleString("en-US") }));
+
   return (
     <section aria-label="Stock summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {fdoStockSummaryMetrics.map((metric) => (

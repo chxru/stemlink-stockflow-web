@@ -13,6 +13,10 @@ const statusConfig = {
     label: "In Progress",
     className: "border-cyan-200 bg-cyan-50 text-cyan-700",
   },
+  "revision-requested": {
+    label: "Revision Requested",
+    className: "border-orange-200 bg-orange-50 text-orange-700",
+  },
   "return-submitted": {
     label: "Return Submitted",
     className: "border-purple-200 bg-purple-50 text-purple-700",

@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 
+import { getErrorMessage } from "@/api/client";
+import { fetchActiveRun, recordDelivery as recordDeliveryRequest, submitReturn as submitReturnRequest } from "@/api/fdo";
+import { deliveryCode } from "@/api/format";
+import { fetchOutlets } from "@/api/reference";
+import LoadState from "@/components/LoadState";
 import { Button } from "@/components/ui/button";
-import {
-  fdoDistributionDeliveries,
-  fdoDistributionOutlets,
-  fdoDistributionRun,
-  fdoNextDeliveryNumber,
-} from "@/data/mock/fdo-distributions";
+import { useApi } from "@/hooks/useApi";
 import FDOLayout from "@/layouts/FDOLayout";
 
 import DeliveryHistoryTable from "./com/delivery-history/DeliveryHistoryTable";
@@ -43,20 +43,50 @@ function FDODistributions() {
     });
   }
 
-  const [deliveries, setDeliveries] = useState(fdoDistributionDeliveries);
-  const [status, setStatus] = useState(fdoDistributionRun.status);
+  const { data: activeRun, setData: setActiveRun, loading, error } = useApi(fetchActiveRun);
+  const { data: outlets } = useApi(fetchOutlets, [], []);
   const [returnSubmission, setReturnSubmission] = useState(null);
   const [dialog, setDialog] = useState(null);
-  const stockRows = useMemo(
-    () => getStockRows(fdoDistributionRun.products, deliveries),
-    [deliveries],
-  );
-  const run = { ...fdoDistributionRun, status };
+  const [actionError, setActionError] = useState("");
 
+  const deliveries = activeRun?.deliveries ?? [];
+  const status = activeRun?.status;
+  const stockRows = useMemo(
+    () => (activeRun ? getStockRows(activeRun.products, activeRun.deliveries) : []),
+    [activeRun],
+  );
+  const run = activeRun;
+
+  function productIdFor(sku) {
+    return activeRun.products.find((product) => product.sku === sku)?.productId;
+  }
+
+  async function saveDelivery(delivery) {
+    try {
+      const saved = await recordDeliveryRequest(run.id, {
+        outletId: delivery.outletId,
+        note: delivery.note,
+        products: delivery.products.map((product) => ({
+          productId: productIdFor(product.sku),
+          quantity: product.quantity,
+        })),
+      });
+      setActionError("");
+      setActiveRun((current) => ({
+        ...current,
+        deliveries: [{ ...delivery, id: deliveryCode(saved.id) }, ...current.deliveries],
+      }));
+    } catch (requestError) {
+      setActionError(getErrorMessage(requestError));
+    }
+  }
+
+  // Checks the delivery, saves it in the background and returns true so the
+  // dialog can close straight away.
   function recordDelivery({ outletId, products, note }) {
     if (status !== "in-progress" || !products.length) return false;
 
-    const outlet = fdoDistributionOutlets.find((item) => item.id === outletId);
+    const outlet = outlets.find((item) => item.id === outletId);
     const uniqueSkus = new Set(products.map((product) => product.sku));
     if (!outlet || uniqueSkus.size !== products.length) return false;
 
@@ -67,8 +97,7 @@ function FDODistributions() {
     });
     if (!validProducts) return false;
 
-    const delivery = {
-      id: `DEL-${fdoNextDeliveryNumber + deliveries.length}`,
+    saveDelivery({
       dateTime: formatDateTime(new Date()),
       outletId,
       outlet: outlet.name,
@@ -79,29 +108,62 @@ function FDODistributions() {
         name: stockRows.find((item) => item.sku === product.sku).name,
       })),
       totalUnits: products.reduce((total, product) => total + product.quantity, 0),
-    };
-
-    setDeliveries((current) => [delivery, ...current]);
+    });
     return true;
   }
 
-  function submitReturn({ note, products }) {
+  async function submitReturn({ note, products }) {
     if (status !== "in-progress" || deliveries.length === 0) return;
 
+    try {
+      await submitReturnRequest(run.id, {
+        note,
+        products: products.map((product) => ({
+          productId: productIdFor(product.sku),
+          declaredReturn: product.actualReturn,
+        })),
+      });
+      setActionError("");
+    } catch (requestError) {
+      setActionError(getErrorMessage(requestError));
+      return;
+    }
+
     setReturnSubmission({ submittedAt: formatDateTime(new Date()), note, products });
-    setStatus("return-submitted");
+    setActiveRun((current) => ({ ...current, status: "return-submitted" }));
     setDialog(null);
+  }
+
+  const header = (
+    <header>
+      <h1 className="text-lg font-semibold">Distributions</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Manage your active distribution run, record deliveries, and submit returns.
+      </p>
+    </header>
+  );
+
+  if (!run) {
+    return (
+      <FDOLayout>
+        <div className="mx-auto w-full max-w-6xl space-y-6">
+          {header}
+          <LoadState loading={loading} error={error} loadingText="Loading your distribution run..." />
+          {!loading && !error ? (
+            <p className="rounded-xl border bg-white p-6 text-center text-sm text-muted-foreground">
+              You have no active distribution run. Accept a stock allocation to start one.
+            </p>
+          ) : null}
+        </div>
+      </FDOLayout>
+    );
   }
 
   return (
     <FDOLayout>
       <div className="mx-auto w-full max-w-6xl space-y-6">
-        <header>
-          <h1 className="text-lg font-semibold">Distributions</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage your active distribution run, record deliveries, and submit returns.
-          </p>
-        </header>
+        {header}
+        <LoadState error={actionError} />
 
         <DistributionRunCard
           run={run}
@@ -137,7 +199,7 @@ function FDODistributions() {
         open={dialog === "delivery"}
         onOpenChange={(open) => setDialog(open ? "delivery" : null)}
         run={run}
-        outlets={fdoDistributionOutlets}
+        outlets={outlets}
         stockRows={stockRows}
         onRecord={recordDelivery}
       />

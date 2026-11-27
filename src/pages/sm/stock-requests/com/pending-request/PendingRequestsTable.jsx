@@ -15,7 +15,7 @@ import {
 import RequestStatusBadge from "../shared/RequestStatusBadge";
 import PendingRequestDetails from "./PendingRequestDetails";
 
-function PendingRequestsTable({ requests, onSendAllocation }) {
+function PendingRequestsTable({ requests, onSendAllocation, onReject }) {
   const [expandedRequestId, setExpandedRequestId] = useState(null);
 
   function toggleRequest(requestId) {
@@ -99,7 +99,7 @@ function PendingRequestsTable({ requests, onSendAllocation }) {
                 {isExpanded ? (
                   <TableRow id={detailsId} className="hover:bg-transparent">
                     <TableCell colSpan={9} className="p-0 whitespace-normal">
-                      <PendingRequestDetails request={request} onSendAllocation={onSendAllocation} />
+                      <PendingRequestDetails request={request} onSendAllocation={onSendAllocation} onReject={onReject} />
                     </TableCell>
                   </TableRow>
                 ) : null}

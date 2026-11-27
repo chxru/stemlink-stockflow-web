@@ -1,16 +1,14 @@
-import React from "react";
-
+import { fetchDistributionRuns } from "@/api/distributionRuns";
+import LoadState from "@/components/LoadState";
+import { useApi } from "@/hooks/useApi";
 import SMLayout from "@/layouts/SMLayout";
-
-import { distributionRuns } from "@/data/mock/distribution-runs";
 
 import DistributionRunsTable from "./com/DistributionRunsTable";
 
 function DistributionRuns() {
-  const closedRunCount = distributionRuns.filter(
-    (run) => run.status === "closed",
-  ).length;
-  const activeRunCount = distributionRuns.length - closedRunCount;
+  const { data: runs, loading, error } = useApi(fetchDistributionRuns, [], []);
+  const closedRunCount = runs.filter((run) => run.status === "closed").length;
+  const activeRunCount = runs.length - closedRunCount;
 
   return (
     <SMLayout>
@@ -22,7 +20,8 @@ function DistributionRuns() {
           </p>
         </div>
 
-        <DistributionRunsTable />
+        <LoadState loading={loading} error={error} loadingText="Loading distribution runs..." />
+        {!loading && !error ? <DistributionRunsTable runs={runs} /> : null}
       </div>
     </SMLayout>
   );

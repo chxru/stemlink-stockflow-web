@@ -27,7 +27,7 @@ function OverviewCard({ detail, icon: Icon, label, value }) {
   );
 }
 
-function StockOverview({ totals, warehouse, month }) {
+function StockOverview({ totals, warehouse, month, onStockAdded }) {
   const stockOverviewItems = [
     { label: "Active Products", value: totals.activeProducts, detail: "unique SKUs tracked", icon: Package },
     { label: "Remaining Stock", value: totals.remainingStock, detail: "units in warehouse", icon: Warehouse },
@@ -43,10 +43,10 @@ function StockOverview({ totals, warehouse, month }) {
             Stock Overview
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {warehouse === "all" ? "All Warehouses" : warehouse[0].toUpperCase() + warehouse.slice(1)} — {new Date(`${month}-01T00:00:00Z`).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}
+            {warehouse} — {new Date(`${month}-01T00:00:00Z`).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })}
           </p>
         </div>
-        <UpdateStockDialog />
+        <UpdateStockDialog onStockAdded={onStockAdded} />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">

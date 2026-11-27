@@ -7,9 +7,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { monthOptions, warehouseOptions } from "@/data/mock/stock-summary";
+// The last 12 months, newest first: { label: "August 2026", value: "2026-08" }
+const monthOptions = Array.from({ length: 12 }, (_, index) => {
+  const date = new Date();
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() - index);
+  return {
+    label: date.toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }),
+    value: date.toISOString().slice(0, 7),
+  };
+});
 
 function StockSummaryFilters({
+  warehouseOptions,
   warehouse,
   month,
   onWarehouseChange,

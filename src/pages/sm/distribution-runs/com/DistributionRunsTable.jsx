@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { distributionRuns } from "@/data/mock/distribution-runs";
+import { toFilterOptions } from "@/api/format";
 
 import DistributionRunDetails from "./DistributionRunDetails";
 import DistributionRunFilters from "./DistributionRunFilters";
@@ -36,14 +36,14 @@ function matchesStatus(runStatus, selectedStatus) {
   return runStatus === selectedStatus;
 }
 
-function DistributionRunsTable() {
+function DistributionRunsTable({ runs }) {
   const [filters, setFilters] = useState(initialFilters);
   const [expandedRunId, setExpandedRunId] = useState(null);
 
   const visibleRuns = useMemo(() => {
     const query = filters.query.trim().toLowerCase();
 
-    return distributionRuns.filter((run) => {
+    return runs.filter((run) => {
       const matchesQuery =
         !query ||
         run.id.toLowerCase().includes(query) ||
@@ -58,7 +58,7 @@ function DistributionRunsTable() {
         (filters.fdo === "all" || run.fdo === filters.fdo)
       );
     });
-  }, [filters]);
+  }, [filters, runs]);
 
   function changeFilter(name, value) {
     setFilters((currentFilters) => ({ ...currentFilters, [name]: value }));
@@ -78,7 +78,12 @@ function DistributionRunsTable() {
 
   return (
     <Card className="gap-0 rounded-2xl py-0 shadow-none">
-      <DistributionRunFilters filters={filters} onFilterChange={changeFilter} />
+      <DistributionRunFilters
+        filters={filters}
+        onFilterChange={changeFilter}
+        warehouseOptions={toFilterOptions(runs, (run) => run.warehouse, "All Warehouses")}
+        fdoOptions={toFilterOptions(runs, (run) => run.fdo, "All FDOs")}
+      />
 
       <CardContent className="px-0 pb-0">
         <Table className="table-fixed text-xs [&_td]:whitespace-normal [&_th]:whitespace-normal">

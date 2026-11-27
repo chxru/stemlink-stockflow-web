@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { stockRequestHistory } from "@/data/mock/stock-requests";
+import { toFilterOptions } from "@/api/format";
 
 import RequestStatusBadge from "../shared/RequestStatusBadge";
 import HistoryRequestDetails from "./HistoryRequestDetails";
@@ -24,14 +24,14 @@ const initialFilters = {
   fdo: "all",
 };
 
-function RequestHistoryTable() {
+function RequestHistoryTable({ requests: history }) {
   const [expandedRequestId, setExpandedRequestId] = useState(null);
   const [filters, setFilters] = useState(initialFilters);
 
   const requests = useMemo(() => {
     const normalizedQuery = filters.query.trim().toLowerCase();
 
-    return stockRequestHistory.filter((request) => {
+    return history.filter((request) => {
       const matchesQuery =
         !normalizedQuery ||
         request.id.toLowerCase().includes(normalizedQuery) ||
@@ -46,7 +46,7 @@ function RequestHistoryTable() {
         (filters.fdo === "all" || request.fdo === filters.fdo)
       );
     });
-  }, [filters]);
+  }, [filters, history]);
 
   function changeFilter(name, value) {
     setFilters((currentFilters) => ({ ...currentFilters, [name]: value }));
@@ -68,7 +68,12 @@ function RequestHistoryTable() {
 
   return (
     <>
-      <RequestHistoryFilters filters={filters} onFilterChange={changeFilter} />
+      <RequestHistoryFilters
+        filters={filters}
+        onFilterChange={changeFilter}
+        warehouseOptions={toFilterOptions(history, (request) => request.warehouse, "All Warehouses")}
+        fdoOptions={toFilterOptions(history, (request) => request.fdo, "All FDOs")}
+      />
       <CardContent className="px-0 pb-0">
         <Table className="min-w-255 text-xs">
           <TableHeader className="bg-muted/40 text-muted-foreground">

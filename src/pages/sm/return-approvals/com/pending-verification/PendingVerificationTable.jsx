@@ -11,11 +11,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { pendingReturnApprovals } from "@/data/mock/return-approvals";
 
 import PendingVerificationDetails from "./PendingVerificationDetails";
 
-function PendingVerificationTable() {
+function PendingVerificationTable({ approvals, onAccept, onRequestRevision }) {
   const [expandedRunId, setExpandedRunId] = useState(null);
 
   function toggleRun(runId) {
@@ -48,7 +47,7 @@ function PendingVerificationTable() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {pendingReturnApprovals.map((approval) => {
+          {approvals.map((approval) => {
             const isExpanded = expandedRunId === approval.id;
             const detailsId = `pending-return-details-${approval.id}`;
 
@@ -94,7 +93,11 @@ function PendingVerificationTable() {
                 {isExpanded ? (
                   <TableRow id={detailsId} className="hover:bg-transparent">
                     <TableCell colSpan={11} className="p-0 whitespace-normal">
-                      <PendingVerificationDetails approval={approval} />
+                      <PendingVerificationDetails
+                        approval={approval}
+                        onAccept={onAccept}
+                        onRequestRevision={onRequestRevision}
+                      />
                     </TableCell>
                   </TableRow>
                 ) : null}

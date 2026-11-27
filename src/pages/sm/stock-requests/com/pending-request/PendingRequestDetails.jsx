@@ -18,7 +18,7 @@ import { DetailField } from "../shared/RequestDetailParts";
 import RejectRequestDialog from "./RejectRequestDialog";
 import SendAllocationDialog from "./SendAllocationDialog";
 
-function PendingRequestDetails({ request, onSendAllocation }) {
+function PendingRequestDetails({ request, onSendAllocation, onReject }) {
   const [quantities, setQuantities] = useState(() =>
     Object.fromEntries(request.products.map((product) => [product.sku, String(product.requested)])),
   );
@@ -160,7 +160,7 @@ function PendingRequestDetails({ request, onSendAllocation }) {
 
       {!isSent ? (
         <div className="flex flex-wrap justify-end gap-2">
-          <RejectRequestDialog request={request} />
+          <RejectRequestDialog request={request} onReject={onReject} />
           <SendAllocationDialog
             request={request}
             products={allocatedProducts}

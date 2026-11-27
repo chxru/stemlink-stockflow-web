@@ -15,7 +15,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-function RejectRequestDialog({ request }) {
+function RejectRequestDialog({ request, onReject }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const reasonFieldId = `rejection-reason-${request.id}`;
@@ -35,6 +35,7 @@ function RejectRequestDialog({ request }) {
       return;
     }
 
+    onReject(request.id, reason.trim());
     setOpen(false);
     setReason("");
   }

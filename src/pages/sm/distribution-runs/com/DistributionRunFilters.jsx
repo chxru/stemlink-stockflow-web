@@ -8,11 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  distributionRunFdoOptions,
-  distributionRunStatusOptions,
-  distributionRunWarehouseOptions,
-} from "@/data/mock/distribution-runs";
+import { distributionRunStatusOptions } from "@/data/mock/distribution-runs";
 
 function FilterSelect({ ariaLabel, options, value, onValueChange }) {
   return (
@@ -31,7 +27,7 @@ function FilterSelect({ ariaLabel, options, value, onValueChange }) {
   );
 }
 
-function DistributionRunFilters({ filters, onFilterChange }) {
+function DistributionRunFilters({ filters, onFilterChange, warehouseOptions, fdoOptions }) {
   return (
     <div className="grid gap-2 border-b px-4 py-4 sm:grid-cols-2 lg:grid-cols-[minmax(12rem,1fr)_11rem_14rem_11rem]">
       <div className="relative">
@@ -52,13 +48,13 @@ function DistributionRunFilters({ filters, onFilterChange }) {
       />
       <FilterSelect
         ariaLabel="Filter by warehouse"
-        options={distributionRunWarehouseOptions}
+        options={warehouseOptions}
         value={filters.warehouse}
         onValueChange={(value) => onFilterChange("warehouse", value)}
       />
       <FilterSelect
         ariaLabel="Filter by FDO"
-        options={distributionRunFdoOptions}
+        options={fdoOptions}
         value={filters.fdo}
         onValueChange={(value) => onFilterChange("fdo", value)}
       />

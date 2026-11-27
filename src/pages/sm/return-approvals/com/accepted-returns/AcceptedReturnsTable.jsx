@@ -11,11 +11,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { acceptedReturns } from "@/data/mock/return-approvals";
 
 import AcceptedReturnDetails from "./AcceptedReturnDetails";
 
-function AcceptedReturnsTable() {
+function AcceptedReturnsTable({ returns }) {
   const [expandedRunId, setExpandedRunId] = useState(null);
 
   function toggleRun(runId) {
@@ -47,7 +46,7 @@ function AcceptedReturnsTable() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {acceptedReturns.map((approval) => {
+          {returns.map((approval) => {
             const isExpanded = expandedRunId === approval.id;
             const detailsId = `accepted-return-details-${approval.id}`;
 

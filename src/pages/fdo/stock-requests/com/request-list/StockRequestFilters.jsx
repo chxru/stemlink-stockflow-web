@@ -8,10 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  fdoRequestStatusOptions,
-  fdoRequestWarehouseOptions,
-} from "@/data/mock/fdo-stock-requests";
+import { fdoRequestStatusOptions } from "@/data/mock/fdo-stock-requests";
 
 function FilterSelect({ ariaLabel, options, value, onValueChange }) {
   return (
@@ -30,7 +27,7 @@ function FilterSelect({ ariaLabel, options, value, onValueChange }) {
   );
 }
 
-function StockRequestFilters({ filters, onFilterChange }) {
+function StockRequestFilters({ filters, onFilterChange, warehouseOptions }) {
   return (
     <div className="grid gap-3 border-b bg-white px-4 py-4 sm:grid-cols-2 lg:grid-cols-[minmax(14rem,1fr)_14rem_11rem]">
       <div className="relative sm:col-span-2 lg:col-span-1">
@@ -45,7 +42,7 @@ function StockRequestFilters({ filters, onFilterChange }) {
       </div>
       <FilterSelect
         ariaLabel="Filter by warehouse"
-        options={fdoRequestWarehouseOptions}
+        options={warehouseOptions}
         value={filters.warehouse}
         onValueChange={(value) => onFilterChange("warehouse", value)}
       />

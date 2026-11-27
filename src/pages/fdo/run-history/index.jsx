@@ -1,9 +1,13 @@
-import { fdoRunHistory } from "@/data/mock/fdo-run-history";
+import { fetchRunHistory } from "@/api/fdo";
+import LoadState from "@/components/LoadState";
+import { useApi } from "@/hooks/useApi";
 import FDOLayout from "@/layouts/FDOLayout";
 
 import RunHistoryTable from "./com/RunHistoryTable";
 
 function FDORunHistory() {
+  const { data: runs, loading, error } = useApi(fetchRunHistory, [], []);
+
   return (
     <FDOLayout>
       <div className="mx-auto w-full max-w-6xl space-y-6">
@@ -14,7 +18,8 @@ function FDORunHistory() {
           </p>
         </header>
 
-        <RunHistoryTable runs={fdoRunHistory} />
+        <LoadState loading={loading} error={error} loadingText="Loading run history..." />
+        {!loading && !error ? <RunHistoryTable runs={runs} /> : null}
       </div>
     </FDOLayout>
   );
